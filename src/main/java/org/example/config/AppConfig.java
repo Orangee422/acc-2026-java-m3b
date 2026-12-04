@@ -2,7 +2,7 @@ package org.example.config;
 
 // Singleton configuration class
 public class AppConfig {
-    private static AppConfig instance;
+    private static AppConfig instance = new AppConfig();
 
     private final String applicationName;
     private final String currency;
@@ -15,8 +15,11 @@ public class AppConfig {
     }
 
     public static AppConfig getInstance(){
-        // TODO
-        return null;
+        return AppConfig.instance;
+    }
+
+    public static void setInstance(AppConfig instance) {
+        AppConfig.instance = instance;
     }
 
     public String getApplicationName() {

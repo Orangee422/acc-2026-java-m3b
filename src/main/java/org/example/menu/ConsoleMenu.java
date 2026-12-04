@@ -48,55 +48,66 @@ public class ConsoleMenu {
     }
 
     private void addItem(){
-        // TODO: check if order exists
+        try {
+            System.out.println("Item name:");
+            String itemName = scanner.nextLine();
 
-        System.out.println("Item name:");
-        String itemName = scanner.nextLine();
+            System.out.println("Price:");
+            double price = Double.parseDouble(scanner.nextLine());
 
-        System.out.println("Price:");
-        double price = Double.parseDouble(scanner.nextLine());
+            System.out.println("Quantity:");
+            int quantity = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("Quantity:");
-        int quantity = Integer.parseInt(scanner.nextLine());
+            currentOrder.addItem(new OrderItem(itemName, price, quantity));
+            System.out.println("Item added to order");
+        } catch(NullPointerException exception){
+            System.out.println("Order doesn't exist !");
+        }
 
-        currentOrder.addItem(new OrderItem(itemName, price, quantity));
-        System.out.println("Item added to order");
     }
 
     private void viewOrder(){
-        // TODO: check if order exists
+        try{
+            System.out.println("Customer: " + currentOrder.getCustomerName());
+            System.out.println("Status: " +  currentOrder.getStatus());
+            System.out.println("Items:");
 
-        System.out.println("Customer: " + currentOrder.getCustomerName());
-        System.out.println("Status: " +  currentOrder.getStatus());
-        System.out.println("Items:");
+            for (OrderItem item : currentOrder.getItems()){
+                System.out.println("- " + item);
+            }
 
-        for (OrderItem item : currentOrder.getItems()){
-            System.out.println("- " + item);
+            System.out.println("Total: " + currentOrder.calculateTotal());
+        } catch(NullPointerException exception){
+            System.out.println("Order doesn't exist !");
         }
 
-        System.out.println("Total: " + currentOrder.calculateTotal());
+
     }
 
     private void payOrder(){
-        // TODO: check if order exists
+        try {
 
-        System.out.println("""
+            System.out.println("""
                 Select payment method:
                 1. Credit Card
                 2. PayPal
                 3. Gift Card
                 """);
-        int option = Integer.parseInt(scanner.nextLine());
+            int option = Integer.parseInt(scanner.nextLine());
 
-        PaymentMethod paymentMethod = switch(option){
-            case 1 -> createCreditCardPayment();
-            case 2 -> createPaypalPayment();
-            case 3 -> createGiftCardPayment();
-            default -> throw new IllegalArgumentException("Invalid payment method");
-        };
+            PaymentMethod paymentMethod = switch(option){
+                case 1 -> createCreditCardPayment();
+                case 2 -> createPaypalPayment();
+                case 3 -> createGiftCardPayment();
+                default -> throw new IllegalArgumentException("Invalid payment method");
+            };
 
-        PaymentResult result = paymentProcessor.process(currentOrder, paymentMethod);
-        System.out.println(result.getMessage());
+            PaymentResult result = paymentProcessor.process(currentOrder, paymentMethod);
+            System.out.println(result.getMessage());
+        } catch(NullPointerException exception){
+            System.out.println("Order doesn't exist !");
+        }
+
     }
 
     private PaymentMethod createCreditCardPayment(){
@@ -106,12 +117,19 @@ public class ConsoleMenu {
         System.out.println("Card holder name:");
         String cardHolderName =  scanner.nextLine();
 
-        return PaymentMethodFactory.createCreditCardPayment(cardNumber,cardHolderName);
+        if((cardHolderName.equals(currentOrder.getCustomerName()))){
+            return PaymentMethodFactory.createCreditCardPayment(cardNumber,cardHolderName);
+        }
+        return PaymentMethodFactory.createCreditCardPayment(cardNumber, "");
+
+
     }
 
     private  PaymentMethod createPaypalPayment(){
-        // TODO
-        return null;
+        System.out.println("Email address:");
+        String email = scanner.nextLine();
+
+        return PaymentMethodFactory.createPayPalPayment(email);
     }
 
     private PaymentMethod createGiftCardPayment(){

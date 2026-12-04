@@ -16,13 +16,21 @@ public class Order {
     }
 
     public void addItem(OrderItem item){
-        // TODO: prevent adding items if order is already paid
+        // DONE: prevent adding items if order is already paid
+        if(getStatus() == OrderStatus.PAID){
+            System.out.println("Order is already paid!");
+            return;
+        }
         items.add(item);
     }
 
     public double calculateTotal(){
-        // TODO: calculate total from all order items (including discounts)
-        return 0;
+        double totalSum = 0;
+        for (OrderItem item : getItems()){
+            totalSum += item.calculateTotal();
+        }
+        // DONE: calculate total from all order items (including discounts)
+        return totalSum;
     }
 
     public void markAsPaid(){
