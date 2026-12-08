@@ -12,6 +12,10 @@ public class PaypalPayment extends PaymentMethod {
 
     @Override
     public PaymentResult processPayment(double amount) {
+        if(email.indexOf('@') == -1){
+            return new PaymentResult(false, "Invalid email address!");
+
+        }
         return new PaymentResult(true, "Paid " + amount + " using PayPal");
     }
 }

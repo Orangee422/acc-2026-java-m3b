@@ -7,7 +7,7 @@ public class Order {
     private final String customerName;
     private final List<OrderItem> items;
     private OrderStatus status;
-    private Discount discount = new NoDiscount();
+    private Discount discount = new NoDiscount("");
 
     public Order(Builder builder) {
         this.customerName = builder.customerName;
@@ -29,13 +29,29 @@ public class Order {
         for (OrderItem item : getItems()){
             totalSum += item.calculateTotal();
         }
+        if (discount.getCode().equals("NONE")){
+            return totalSum;
+        }
+        switch(discount.getCode()){
+            case "NONE":
+                return totalSum;
+            case "FIXED":
+                return discount.apply(totalSum);
+            case "PERCENTAGE":
+                return discount.apply(totalSum);
+            default:
+                return totalSum;
+        }
         // DONE: calculate total from all order items (including discounts)
-        return totalSum;
     }
 
     public void markAsPaid(){
-        // TODO: validate order is not empty
-        this.status = OrderStatus.PAID;
+        // DONE: validate order is not empty
+        if(items.size() > 0){
+            this.status = OrderStatus.PAID;
+        }
+        else this.status = OrderStatus.CANCELLED;
+
     }
 
     public void applyDiscount(Discount discount){
@@ -55,6 +71,11 @@ public class Order {
     public OrderStatus getStatus() {
         return status;
     }
+
+    public Discount getDiscount() {
+        return discount;
+    }
+
     public static Builder builder(){
         return new Builder();
     }
@@ -70,7 +91,6 @@ public class Order {
             return this;
         }
         public Order build(){
-            // TODO: validate customerName
             return new Order(this);
         }
     }

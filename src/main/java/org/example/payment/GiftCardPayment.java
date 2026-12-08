@@ -9,11 +9,16 @@ public class GiftCardPayment extends PaymentMethod{
     public GiftCardPayment(String code, double balance) {
         super("GiftCard");
         this.code = code;
+        this.balance = balance;
     }
 
     @Override
     public PaymentResult processPayment(double amount){
-        // TODO: check if balance is enough
-        return new PaymentResult(true, "Paid " + amount + " using gift card");
+        // DONE: check if balance is enough
+        if(balance >= amount){
+            return new PaymentResult(true, "Paid " + amount + " using gift card");
+        }
+        return new PaymentResult(false, "Not enough money on your balance !");
+
     }
 }

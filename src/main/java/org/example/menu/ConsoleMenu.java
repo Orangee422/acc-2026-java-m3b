@@ -1,9 +1,7 @@
 package org.example.menu;
 
 import org.example.config.AppConfig;
-import org.example.model.Order;
-import org.example.model.OrderItem;
-import org.example.model.PaymentResult;
+import org.example.model.*;
 import org.example.payment.PaymentMethod;
 import org.example.payment.PaymentMethodFactory;
 import org.example.payment.PaymentProcessor;
@@ -24,13 +22,16 @@ public class ConsoleMenu {
         while(running){
             printMenu();
 
-            int option = Integer.parseInt(scanner.nextLine());
+//            int option = Integer.parseInt(scanner.nextLine());
+            int option = scanner.nextInt();
+            scanner.nextLine();
 
             switch (option){
                 case 1 -> createOrder();
                 case 2 -> addItem();
                 case 3 -> viewOrder();
                 case 4 -> payOrder();
+                case 5 -> activateDiscount();
                 case 0 -> running = false;
                 default -> System.out.println("Invalid option");
             }
@@ -76,6 +77,8 @@ public class ConsoleMenu {
                 System.out.println("- " + item);
             }
 
+            System.out.println(currentOrder.getDiscount());
+
             System.out.println("Total: " + currentOrder.calculateTotal());
         } catch(NullPointerException exception){
             System.out.println("Order doesn't exist !");
@@ -92,6 +95,7 @@ public class ConsoleMenu {
                 1. Credit Card
                 2. PayPal
                 3. Gift Card
+                4. Bank Transfer
                 """);
             int option = Integer.parseInt(scanner.nextLine());
 
@@ -99,6 +103,7 @@ public class ConsoleMenu {
                 case 1 -> createCreditCardPayment();
                 case 2 -> createPaypalPayment();
                 case 3 -> createGiftCardPayment();
+                case 4 -> createBankPayment();
                 default -> throw new IllegalArgumentException("Invalid payment method");
             };
 
@@ -108,6 +113,45 @@ public class ConsoleMenu {
             System.out.println("Order doesn't exist !");
         }
 
+    }
+
+    private void activateDiscount(){
+        System.out.println("Discount code:");
+        String code = scanner.nextLine();
+
+        switch(code){
+            case "NONE":
+                NoDiscount noDiscount = new NoDiscount(code);
+                currentOrder.applyDiscount(noDiscount);
+                break;
+            case "FIXED":
+                applyFixedAmountDiscount();
+                break;
+            case "PERCENTAGE":
+                applyPercentageAmountDiscount();
+                break;
+            default:
+                System.out.println("No discount found!");
+                break;
+
+        }
+    }
+
+    private void applyPercentageAmountDiscount(){
+        System.out.println("Enter percentage: ");
+        double percentage = Double.parseDouble(scanner.nextLine());
+
+        PercentageDiscount percentageDiscount =
+                new PercentageDiscount("PERCENTAGE", percentage);
+        currentOrder.applyDiscount(percentageDiscount);
+    }
+
+    private void applyFixedAmountDiscount(){
+        System.out.println("Enter discount amount:");
+        double discountAmount = Double.parseDouble(scanner.nextLine());
+
+        FixedAmountDiscount fixedDiscount = new FixedAmountDiscount("FIXED", discountAmount);
+        currentOrder.applyDiscount(fixedDiscount);
     }
 
     private PaymentMethod createCreditCardPayment(){
@@ -132,9 +176,20 @@ public class ConsoleMenu {
         return PaymentMethodFactory.createPayPalPayment(email);
     }
 
+    private PaymentMethod createBankPayment(){
+        System.out.println("Your IBAN: ");
+        String IBAN = scanner.nextLine();
+
+        return PaymentMethodFactory.createBankPayment(IBAN);
+    }
+
     private PaymentMethod createGiftCardPayment(){
-        // TODO
-        return null;
+        System.out.println("Gift card code:");
+        String code = scanner.nextLine();
+
+        System.out.println("Available balance:");
+        double balance = Double.parseDouble(scanner.nextLine());
+        return PaymentMethodFactory.createGiftCardPayment(code, balance);
     }
 
     private void printMenu(){
@@ -143,6 +198,7 @@ public class ConsoleMenu {
                 2. Add item to order
                 3. View order
                 4. Pay order
+                5. Activate a discount
                 0. Exit
                 """);
     }
