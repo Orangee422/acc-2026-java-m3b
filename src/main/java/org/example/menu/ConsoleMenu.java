@@ -49,7 +49,10 @@ public class ConsoleMenu {
     }
 
     private void addItem(){
-        try {
+        if(currentOrder == null){
+            System.out.println("Please create an order first !");
+            return;
+        }
             System.out.println("Item name:");
             String itemName = scanner.nextLine();
 
@@ -61,14 +64,15 @@ public class ConsoleMenu {
 
             currentOrder.addItem(new OrderItem(itemName, price, quantity));
             System.out.println("Item added to order");
-        } catch(NullPointerException exception){
-            System.out.println("Order doesn't exist !");
-        }
+
 
     }
 
     private void viewOrder(){
-        try{
+        if(currentOrder == null){
+            System.out.println("Please create an order first !");
+            return;
+        }
             System.out.println("Customer: " + currentOrder.getCustomerName());
             System.out.println("Status: " +  currentOrder.getStatus());
             System.out.println("Items:");
@@ -80,15 +84,17 @@ public class ConsoleMenu {
             System.out.println(currentOrder.getDiscount());
 
             System.out.println("Total: " + currentOrder.calculateTotal());
-        } catch(NullPointerException exception){
-            System.out.println("Order doesn't exist !");
-        }
 
 
     }
 
     private void payOrder(){
-        try {
+            if(currentOrder == null){
+                System.out.println("Please create an order first !");
+                return;
+            }
+
+
 
             System.out.println("""
                 Select payment method:
@@ -109,9 +115,6 @@ public class ConsoleMenu {
 
             PaymentResult result = paymentProcessor.process(currentOrder, paymentMethod);
             System.out.println(result.getMessage());
-        } catch(NullPointerException exception){
-            System.out.println("Order doesn't exist !");
-        }
 
     }
 
@@ -161,10 +164,7 @@ public class ConsoleMenu {
         System.out.println("Card holder name:");
         String cardHolderName =  scanner.nextLine();
 
-        if((cardHolderName.equals(currentOrder.getCustomerName()))){
-            return PaymentMethodFactory.createCreditCardPayment(cardNumber,cardHolderName);
-        }
-        return PaymentMethodFactory.createCreditCardPayment(cardNumber, "");
+        return PaymentMethodFactory.createCreditCardPayment(cardNumber,cardHolderName);
 
 
     }

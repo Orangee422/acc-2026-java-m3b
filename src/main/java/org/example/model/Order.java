@@ -29,19 +29,7 @@ public class Order {
         for (OrderItem item : getItems()){
             totalSum += item.calculateTotal();
         }
-        if (discount.getCode().equals("NONE")){
-            return totalSum;
-        }
-        switch(discount.getCode()){
-            case "NONE":
-                return totalSum;
-            case "FIXED":
-                return discount.apply(totalSum);
-            case "PERCENTAGE":
-                return discount.apply(totalSum);
-            default:
-                return totalSum;
-        }
+        return discount.apply(totalSum);
         // DONE: calculate total from all order items (including discounts)
     }
 
@@ -50,7 +38,7 @@ public class Order {
         if(items.size() > 0){
             this.status = OrderStatus.PAID;
         }
-        else this.status = OrderStatus.CANCELLED;
+        else return;
 
     }
 
@@ -91,6 +79,9 @@ public class Order {
             return this;
         }
         public Order build(){
+            if(this.customerName == null){
+                throw new IllegalArgumentException("Customer name must not be empty");
+            }
             return new Order(this);
         }
     }

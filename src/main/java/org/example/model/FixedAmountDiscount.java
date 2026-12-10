@@ -1,24 +1,16 @@
 package org.example.model;
 
 public class FixedAmountDiscount extends Discount{
-    private static double discountAmount;
+    private final double discountAmount;
 
     public FixedAmountDiscount(String code, double discountAmount) {
-        super("FIXED");
-        setDiscountAmount(discountAmount);
-    }
-
-    public static double getDiscountAmount() {
-        return discountAmount;
-    }
-
-    public static void setDiscountAmount(double discountAmount) {
-        FixedAmountDiscount.discountAmount = discountAmount;
+        super(code);
+        this.discountAmount = discountAmount;
     }
 
     @Override
     public double apply(double originalAmount) {
-        return Math.max(0, originalAmount - getDiscountAmount());
+        return Math.max(0, originalAmount - discountAmount);
     }
 
     @Override

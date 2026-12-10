@@ -18,10 +18,6 @@ public class AppConfig {
         return AppConfig.instance;
     }
 
-    public static void setInstance(AppConfig instance) {
-        AppConfig.instance = instance;
-    }
-
     public String getApplicationName() {
         return applicationName;
     }
