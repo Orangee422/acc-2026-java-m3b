@@ -21,9 +21,9 @@ public class CreditCardPayment extends PaymentMethod {
         else if(cardNumber.length() >= 12){
             return new PaymentResult(true, "Paid " + amount + " using credit card ending with " + cardNumber.substring(cardNumber.length() - 4));
         }
-        else{
-            return new PaymentResult(false, "Invalid card number!");
-        }
+        
+        return new PaymentResult(false, "Invalid card number!");
+
 
     }
 }

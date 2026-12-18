@@ -1,10 +1,11 @@
 package org.example.model;
 
 public class NoDiscount extends Discount {
-    private final String code = "NONE";
-    public NoDiscount(String code) {
-        super("NONE");
+
+    public NoDiscount() {
+        super("");
     }
+
     @Override
     public double apply(double originalAmount) {
         // DONE

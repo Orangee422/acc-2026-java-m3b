@@ -7,7 +7,7 @@ public class Order {
     private final String customerName;
     private final List<OrderItem> items;
     private OrderStatus status;
-    private Discount discount = new NoDiscount("");
+    private Discount discount = new NoDiscount();
 
     public Order(Builder builder) {
         this.customerName = builder.customerName;
@@ -35,10 +35,9 @@ public class Order {
 
     public void markAsPaid(){
         // DONE: validate order is not empty
-        if(items.size() > 0){
+        if(!items.isEmpty()){
             this.status = OrderStatus.PAID;
         }
-        else return;
 
     }
 
@@ -79,7 +78,7 @@ public class Order {
             return this;
         }
         public Order build(){
-            if(this.customerName == null){
+            if(this.customerName == null || this.customerName.isBlank()){
                 throw new IllegalArgumentException("Customer name must not be empty");
             }
             return new Order(this);
